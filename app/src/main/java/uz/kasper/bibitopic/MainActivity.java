@@ -65,6 +65,7 @@ public class MainActivity extends Activity {
                 try {
                     Window w = getWindow();
                     w.setStatusBarColor(Color.parseColor(top));
+                    w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
                     w.setNavigationBarColor(Color.parseColor(bottom));
                     web.setBackgroundColor(Color.parseColor(top));
                     int f = 0;
@@ -73,6 +74,10 @@ public class MainActivity extends Activity {
                         if (Build.VERSION.SDK_INT >= 26) f |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
                     }
                     w.getDecorView().setSystemUiVisibility(f);
+                    if (Build.VERSION.SDK_INT >= 30 && w.getInsetsController() != null) {
+                        int m = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                        w.getInsetsController().setSystemBarsAppearance(dark ? 0 : m, m);
+                    }
                 } catch (Exception ignored) {}
             });
         }

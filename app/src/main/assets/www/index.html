@@ -728,7 +728,7 @@ $('#bulkBtn').onclick=()=>{
 };
 
 // ---------- Настройки ----------
-function syncBars(){try{if(!(window.Android&&Android.setBars))return;const r=document.documentElement,cs=getComputedStyle(r),t=r.dataset.theme;const dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);Android.setBars(cs.getPropertyValue('--bg').trim(),cs.getPropertyValue('--card').trim(),dark)}catch(e){}}
+function syncBars(){try{if(!(window.Android&&Android.setBars))return;const r=document.documentElement,cs=getComputedStyle(r),t=r.dataset.theme;const dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);const hx=v=>{v=v.trim();return /^#[0-9a-f]{3}$/i.test(v)?'#'+v.slice(1).split('').map(c=>c+c).join(''):v};Android.setBars(hx(cs.getPropertyValue('--bg')),hx(cs.getPropertyValue('--card')),dark)}catch(e){}}
 syncBars();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncBars)}catch(e){}
 function applyTheme(t){if(t&&t!=='auto')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.th===(t||'auto')));syncBars()}
 $('#themeSeg').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;S.settings.theme=b.dataset.th;save();applyTheme(b.dataset.th)};
