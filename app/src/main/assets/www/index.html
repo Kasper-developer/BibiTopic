@@ -6,9 +6,11 @@
 <title>BibiTopic — турецкие слова</title>
 <meta name="claude:search" content="Приложение-карточки для изучения турецких слов по учебнику: уровни A1–C1, внутри юниты. Перевод на узбекский, ежедневное занятие одной кнопкой, интервальное повторение в обе стороны, трудные слова, тест с вариантами ответа и тренировка написания. Похоже на Anki или Quizlet; тёплый светлый дизайн с бирюзовыми акцентами.">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>try{const t=JSON.parse(localStorage.getItem('bibitopic.v1')).settings.theme;if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 :root{--bg:#FBF6EF;--card:#fff;--ink:#1F2430;--mute:#6B7280;--line:#ECE3D6;--acc:#0F8B8D;--acc2:#E6F4F4;--red:#C8102E;--amber:#D97706;--green:#16A34A;--blue:#2563EB;--sh:0 2px 10px rgba(31,36,48,.07)}
-@media (prefers-color-scheme:dark){:root{--bg:#14171D;--card:#1E222B;--ink:#EEF0F4;--mute:#9AA3B2;--line:#2C313C;--acc:#2BB3B5;--acc2:#1B3436;--sh:0 2px 10px rgba(0,0,0,.3)}}
+:root[data-theme=dark]{--bg:#14171D;--card:#1E222B;--ink:#EEF0F4;--mute:#9AA3B2;--line:#2C313C;--acc:#2BB3B5;--acc2:#1B3436;--sh:0 2px 10px rgba(0,0,0,.3);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14171D;--card:#1E222B;--ink:#EEF0F4;--mute:#9AA3B2;--line:#2C313C;--acc:#2BB3B5;--acc2:#1B3436;--sh:0 2px 10px rgba(0,0,0,.3);color-scheme:dark}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.4}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -206,7 +208,9 @@ h3{margin:18px 0 8px;font-size:15px;color:var(--mute);font-weight:700}
 textarea{width:100%;min-height:110px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px}
 </style>
 <section class="view" id="v-settings">
-  <h3 style="margin-top:0">Учёба</h3>
+  <h3 style="margin-top:0">Тема</h3>
+  <div class="seg" id="themeSeg" style="margin:0 0 8px;max-width:none"><button data-th="auto">📱 Авто</button><button data-th="light">☀️ Светлая</button><button data-th="dark">🌙 Тёмная</button></div>
+  <h3>Учёба</h3>
   <div class="set">
     <label>Новых слов в день <input type="number" id="setNew" min="1" max="100"></label>
     <label>Цель: ответов в день <input type="number" id="setGoal" min="10" max="300"></label>
@@ -468,7 +472,7 @@ function drawCard(){
     return;
   }
   if(kind==='type'){
-    $('#st-body').innerHTML=`<div class="fc nf"><span class="tag">${esc(c.lvl+' · Unit '+c.unit)}</span>${badge}${combo}<div class="ask">Напиши по-турецки</div><div class="w">${esc(c.uz)}</div><input class="inp" id="stIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="..."><div class="keys">${['ç','ğ','ı','İ','ö','ş','ü','â'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><div class="fb" id="stFb"></div></div><button class="big" id="stCheck">Проверить</button><button class="big ghost" id="stSkip">Не помню</button>`;
+    $('#st-body').innerHTML=`<div class="fc nf"><span class="tag">${esc(c.lvl+' · Unit '+c.unit)}</span>${badge}${combo}<div class="ask">Напиши по-турецки</div><div class="w">${esc(c.uz)}</div><input class="inp" id="stIn" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="..."><div class="keys">${['ç','ğ','ı','İ','ö','ş','ü','â'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><div class="fb" id="stFb"></div></div><button class="big" id="stCheck">Проверить</button><button class="big ghost" id="stSkip">Не помню</button>`;
     const inp=$('#stIn');setTimeout(()=>inp.focus(),50);inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();checkType()}};
     return;
   }
@@ -493,6 +497,7 @@ function checkType(skip){
   if(!skip&&trLow(v)===trLow(c.tr)){ok=true;fb.className='fb ok';fb.textContent='Верно! ✓'}
   else if(!skip&&plain(v)===plain(c.tr)){ok=true;fb.className='fb mid';fb.textContent='Почти! Проверь буквы ç ğ ı ö ş ü'}
   else{fb.className='fb bad';fb.textContent=skip?'Ничего, запомним 🙂':'Не совсем'}
+  const si=$('#stIn');si.readOnly=true;si.blur();fb.scrollIntoView({block:'center',behavior:'smooth'});
   afterAnswer(ok);
 }
 function reveal(){if(!shown&&kind==='card'){shown=true;drawCard()}}
@@ -643,7 +648,7 @@ function drawWrite(){
   $('#wr-prog').style.width=(WR.length?wri/WR.length*100:0)+'%';$('#wr-cnt').textContent=WR.length?wri+'/'+WR.length:'';
   if(wri>=WR.length){endScreen($('#wr-body'),'✍️',wrOk,WR.length,'Правописание — самое сложное. Умница!',wrN,()=>runWrite(wrN,wrPool),()=>askCount($('#wr-body'),'Написание',wrPool.length,runWrite));return}
   const c=WR[wri];wrState=0;
-  $('#wr-body').innerHTML=`<div class="q"><div class="note">Напиши по-турецки</div><div class="w">${esc(c.uz)}</div><input class="inp" id="wrIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="..."><div class="keys">${['ç','ğ','ı','İ','ö','ş','ü','â'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><div class="fb" id="wrFb"></div></div><button class="big" id="wrBtn">Проверить</button><button class="big ghost" id="wrSkip">Не знаю</button>`;
+  $('#wr-body').innerHTML=`<div class="q"><div class="note">Напиши по-турецки</div><div class="w">${esc(c.uz)}</div><input class="inp" id="wrIn" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="..."><div class="keys">${['ç','ğ','ı','İ','ö','ş','ü','â'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><div class="fb" id="wrFb"></div></div><button class="big" id="wrBtn">Проверить</button><button class="big ghost" id="wrSkip">Не знаю</button>`;
   const inp=$('#wrIn');setTimeout(()=>inp.focus(),50);
   inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}};
   $('#wr-body').querySelector('.keys').onclick=e=>{const k=e.target.dataset.k;if(!k)return;const s=inp.selectionStart??inp.value.length;inp.value=inp.value.slice(0,s)+k+inp.value.slice(inp.selectionEnd??s);inp.focus();inp.setSelectionRange(s+1,s+1)};
@@ -654,8 +659,9 @@ function drawWrite(){
     if(!skip&&trLow(v)===trLow(c.tr)){wrOk++;fb.className='fb ok';fb.textContent='Верно! ✓';if(c.hard)c.hard--}
     else if(!skip&&plain(v)===plain(c.tr)){wrOk++;fb.className='fb mid';fb.innerHTML='Почти! Обрати внимание на буквы: <b>'+esc(c.tr)+'</b>'}
     else{fb.className='fb bad';fb.innerHTML='Правильно: <b>'+esc(c.tr)+'</b>';wrongAnswer(c)}
+    inp.readOnly=true;inp.blur();
     activity();save();
-    $('#wrBtn').textContent='Дальше →';$('#wrSkip').style.display='none';
+    $('#wrBtn').textContent='Дальше →';fb.scrollIntoView({block:'center',behavior:'smooth'});$('#wrSkip').style.display='none';
   }
 }
 
@@ -722,7 +728,9 @@ $('#bulkBtn').onclick=()=>{
 };
 
 // ---------- Настройки ----------
-function renderSettings(){
+function applyTheme(t){if(t&&t!=='auto')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.th===(t||'auto')))}
+$('#themeSeg').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;S.settings.theme=b.dataset.th;save();applyTheme(b.dataset.th)};
+function renderSettings(){applyTheme(S.settings.theme);
   if(window.Android){try{const r=JSON.parse(Android.getReminder());$('#remBox').style.display='block';$('#remOn').checked=r.on;$('#remT').value=String(r.h).padStart(2,'0')+':'+String(r.m).padStart(2,'0')}catch(e){}}
 $('#setNew').value=S.settings.newPerDay;$('#setGoal').value=goal()}
 $('#setGoal').onchange=e=>{S.settings.goal=Math.max(10,Math.min(300,+e.target.value||40));save()};
