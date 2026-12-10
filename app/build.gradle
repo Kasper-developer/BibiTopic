@@ -1,4 +1,5 @@
 plugins { id 'com.android.application' }
+def ks = file('bibitopic.keystore') // создаётся при сборке из секрета KEYSTORE_B64, в репозитории его нет
 android {
     namespace 'uz.kasper.bibitopic'
     compileSdk 34
@@ -6,9 +7,21 @@ android {
         applicationId 'uz.kasper.bibitopic'
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        // Номер версии растёт с каждой сборкой — Android принимает обновление поверх
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer)
+        versionName "1.0.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
     }
-    buildTypes { release { minifyEnabled false } }
+    signingConfigs {
+        fixed {
+            storeFile ks
+            storePassword System.getenv('KEYSTORE_PASS') ?: ''
+            keyAlias 'bibitopic'
+            keyPassword System.getenv('KEYSTORE_PASS') ?: ''
+        }
+    }
+    buildTypes {
+        // Постоянный ключ: все версии подписаны одинаково, обновление ставится поверх без потери прогресса
+        debug { if (ks.exists()) signingConfig signingConfigs.fixed }
+    }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

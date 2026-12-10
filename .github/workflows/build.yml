@@ -16,7 +16,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Restore signing key from secret
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > app/bibitopic.keystore; echo "Signing with fixed key"; else echo "::warning::KEYSTORE_B64 secret is missing — APK signed with a random key, updates won't install over it"; fi
       - name: Build
+        env:
+          KEYSTORE_PASS: bibitopic
         run: gradle assembleDebug --no-daemon
       - name: Rename
         run: cp app/build/outputs/apk/debug/app-debug.apk BibiTopic.apk
