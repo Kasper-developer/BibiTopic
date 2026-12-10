@@ -728,7 +728,9 @@ $('#bulkBtn').onclick=()=>{
 };
 
 // ---------- Настройки ----------
-function applyTheme(t){if(t&&t!=='auto')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.th===(t||'auto')))}
+function syncBars(){try{if(!(window.Android&&Android.setBars))return;const r=document.documentElement,cs=getComputedStyle(r),t=r.dataset.theme;const dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);Android.setBars(cs.getPropertyValue('--bg').trim(),cs.getPropertyValue('--card').trim(),dark)}catch(e){}}
+syncBars();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncBars)}catch(e){}
+function applyTheme(t){if(t&&t!=='auto')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.th===(t||'auto')));syncBars()}
 $('#themeSeg').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;S.settings.theme=b.dataset.th;save();applyTheme(b.dataset.th)};
 function renderSettings(){applyTheme(S.settings.theme);
   if(window.Android){try{const r=JSON.parse(Android.getReminder());$('#remBox').style.display='block';$('#remOn').checked=r.on;$('#remT').value=String(r.h).padStart(2,'0')+':'+String(r.m).padStart(2,'0')}catch(e){}}

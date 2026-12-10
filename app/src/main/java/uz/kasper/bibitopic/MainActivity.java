@@ -4,6 +4,9 @@ import android.app.Activity;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.graphics.Color;
+import android.view.View;
+import android.view.Window;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -54,6 +57,24 @@ public class MainActivity extends Activity {
             Reminder.save(MainActivity.this, on, hour, minute);
             Reminder.schedule(MainActivity.this);
             if (on) runOnUiThread(MainActivity.this::askNotifications);
+        }
+        @JavascriptInterface
+        public void setBars(String top, String bottom, boolean dark) {
+            // Красим строку состояния и нижнюю панель в цвета приложения, чтобы не было «рамок»
+            runOnUiThread(() -> {
+                try {
+                    Window w = getWindow();
+                    w.setStatusBarColor(Color.parseColor(top));
+                    w.setNavigationBarColor(Color.parseColor(bottom));
+                    web.setBackgroundColor(Color.parseColor(top));
+                    int f = 0;
+                    if (!dark) {
+                        f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                        if (Build.VERSION.SDK_INT >= 26) f |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    }
+                    w.getDecorView().setSystemUiVisibility(f);
+                } catch (Exception ignored) {}
+            });
         }
         @JavascriptInterface
         public String getReminder() {
