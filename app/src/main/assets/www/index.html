@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>BibiTopic — турецкие слова</title>
+<meta name="claude:search" content="Приложение-карточки для изучения турецких слов по учебнику: уровни A1–C1, внутри юниты. Перевод на узбекский, ежедневное занятие одной кнопкой, интервальное повторение в обе стороны, трудные слова, тест с вариантами ответа и тренировка написания. Похоже на Anki или Quizlet; тёплый светлый дизайн с бирюзовыми акцентами.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF6EF;--card:#fff;--ink:#1F2430;--mute:#6B7280;--line:#ECE3D6;--acc:#0F8B8D;--acc2:#E6F4F4;--red:#C8102E;--amber:#D97706;--green:#16A34A;--blue:#2563EB;--sh:0 2px 10px rgba(31,36,48,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#14171D;--card:#1E222B;--ink:#EEF0F4;--mute:#9AA3B2;--line:#2C313C;--acc:#2BB3B5;--acc2:#1B3436;--sh:0 2px 10px rgba(0,0,0,.3)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.4}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 96px}
+.view{display:none}.view.on{display:block}
+h3{margin:18px 0 8px;font-size:15px;color:var(--mute);font-weight:700}
+.note{color:var(--mute);font-size:13px;margin:8px 2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 18px}
+.logo{font-weight:800;font-size:26px;letter-spacing:-.5px}.logo b{color:var(--red)}
+.sub{color:var(--mute);font-size:13px}
+.streak{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;box-shadow:var(--sh)}
+</style>
+<div class="wrap">
+<div class="top">
+  <div><div class="logo">Bibi<b>Topic</b></div><div class="sub">турецкие слова по учебнику</div></div>
+  <div class="streak" id="streak">🔥 0</div>
+</div>
+
+<!-- HOME -->
+<style>
+.today{display:block;width:100%;text-align:left;background:var(--acc);color:#fff;border:none;border-radius:20px;padding:18px;box-shadow:var(--sh);cursor:pointer}
+.today .t{font-size:22px;font-weight:800}.today .d{font-size:14px;opacity:.92;margin-top:4px}
+.today.done{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.cur{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;background:var(--card);border:1px dashed var(--acc);border-radius:14px;padding:11px 14px;cursor:pointer;text-align:left}
+.cur b{color:var(--acc)}.cur span{margin-left:auto;color:var(--mute);font-size:13px}
+.hardBtn{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:14px;padding:12px 14px;cursor:pointer;text-align:left;font-weight:700}
+.hardBtn span{margin-left:auto;background:var(--red);color:#fff;border-radius:99px;padding:2px 9px;font-size:13px}
+.lvls{display:flex;gap:8px;margin:18px 0 12px}
+.lv{flex:1;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 0;font-weight:800;font-size:17px;cursor:pointer}
+.lv small{display:block;font-size:11px;font-weight:700;color:var(--mute)}
+.lv.on{border-color:var(--acc);background:var(--acc2);color:var(--acc)}.lv.on small{color:var(--acc)}
+.units{display:grid;gap:8px}
+.un{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--sh);cursor:pointer}
+.un .num{width:44px;height:44px;border-radius:12px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.un .bd{flex:1;min-width:0}.un .t{font-weight:800}.un .d{color:var(--mute);font-size:13px}
+.un.now{border:2px solid var(--acc)}.un .now-t{font-size:11px;color:var(--acc);font-weight:800;margin-left:6px}
+.pb{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px;display:flex}.pb i{display:block;height:100%;background:var(--green)}.pb i.y{background:var(--acc);opacity:.45}
+.badge{background:var(--amber);color:#fff;font-size:12px;font-weight:800;border-radius:99px;padding:3px 8px;flex:none}
+.un.empty{opacity:.55;cursor:default;box-shadow:none}.un.all .num{background:var(--acc);color:#fff;font-size:15px}
+.week{display:flex;gap:6px;align-items:flex-end;height:60px;margin-top:6px}
+.week div{flex:1;text-align:center;font-size:11px;color:var(--mute)}
+.week i{display:block;background:var(--acc);border-radius:6px 6px 2px 2px;margin-bottom:4px;min-height:3px;opacity:.85}
+</style>
+<section class="view on" id="v-home">
+  <button class="today" id="todayBtn"><div class="t" id="tdT">▶ Занятие на сегодня</div><div class="d" id="tdD"></div><div class="gbar"><i id="tdG"></i></div></button>
+  <button class="cur" id="curBtn">📌 На уроках сейчас: <b id="curL"></b><span>изменить</span></button>
+  <button class="hardBtn" id="hardBtn" style="display:none">⚠️ Трудные слова <span id="hardN">0</span></button>
+  <div class="lvls" id="lvls"></div>
+  <div class="units" id="units"></div>
+  <h3>Активность за неделю</h3>
+  <div class="week" id="week"></div>
+</section>
+
+<!-- UNIT -->
+<style>
+.uh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.uh h2{margin:0;font-size:22px}
+.back{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.stat .n{font-size:22px;font-weight:800}.ulegend{font-size:12px;color:var(--mute);margin:-6px 2px 14px;line-height:1.5}.ulegend b{color:var(--ink);font-weight:700}.stat .l{color:var(--mute);font-size:11px}
+.modes{display:grid;gap:10px}
+.mode{display:flex;gap:14px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--sh);cursor:pointer;width:100%}
+.mode .ic{font-size:26px;width:48px;height:48px;border-radius:12px;background:var(--acc2);display:grid;place-items:center;flex:none}
+.mode .t{font-weight:800;font-size:17px}.mode .d{color:var(--mute);font-size:13px}
+</style>
+<section class="view" id="v-unit">
+  <div class="uh"><button class="back" data-go="home">←</button><h2 id="u-title"></h2></div>
+  <div class="stats">
+    <div class="stat"><div class="n" id="u-new">0</div><div class="l">новых</div></div>
+    <div class="stat"><div class="n" id="u-work" style="color:var(--amber)">0</div><div class="l">изучаю</div></div>
+    <div class="stat"><div class="n" id="u-know" style="color:var(--acc)">0</div><div class="l">знаю</div></div>
+    <div class="stat"><div class="n" id="u-learned" style="color:var(--green)">0</div><div class="l">выучено</div></div>
+  </div>
+  <div class="ulegend"><span id="u-tot"></span> · <b>изучаю</b> — начато, <b>знаю</b> — вспомнила на следующий день, <b>выучено</b> — помнит после пауз 1→4→12 дней в обе стороны</div>
+  <div class="modes">
+    <button class="mode" data-go="study"><span class="ic">🃏</span><span><div class="t">Карточки</div><div class="d" id="u-cardsD">Слова юнита порциями по 20 + повторение</div></span></button>
+    <button class="mode" data-go="quiz"><span class="ic">✅</span><span><div class="t">Тест</div><div class="d">Выбери правильный перевод из 4 вариантов</div></span></button>
+    <button class="mode" data-go="write"><span class="ic">✍️</span><span><div class="t">Написание</div><div class="d">Напиши слово по-турецки — с буквами ç ğ ı ö ş ü</div></span></button>
+    <button class="mode" id="u-cur"><span class="ic">📌</span><span><div class="t">Сейчас проходим на уроках</div><div class="d">Новые слова в «Занятии на сегодня» будут из этого юнита</div></span></button>
+    <button class="mode" id="u-list"><span class="ic">📖</span><span><div class="t">Все слова юнита</div><div class="d">Список, поиск и прогресс по каждому слову</div></span></button>
+  </div>
+</section>
+
+<!-- STUDY -->
+<style>
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.prog{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.cnt{font-size:13px;color:var(--mute);min-width:44px;text-align:right}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);min-height:310px;padding:40px 20px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;position:relative}
+.fc .tag{position:absolute;top:12px;left:14px;font-size:12px;color:var(--mute);background:var(--bg);padding:3px 8px;border-radius:99px}
+.fc .new{position:absolute;top:12px;right:14px;font-size:12px;color:#fff;background:var(--amber);padding:3px 8px;border-radius:99px}
+.fc .new.r{background:var(--blue)}.fc .new.h{background:var(--red)}
+.fc .ask{font-size:13px;color:var(--mute);margin-bottom:8px}
+.fc .w{font-size:32px;font-weight:800;word-break:break-word}
+.fc .a{font-size:23px;font-weight:700;color:var(--acc);margin-top:12px}
+.fc .ex{color:var(--mute);margin-top:10px;font-size:14px}
+.fc .eg{margin-top:14px;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:15px;text-align:left;width:100%}
+.fc .eg i{display:block;color:var(--mute);font-size:13px;margin-top:3px}
+.fc .hint{color:var(--mute);font-size:13px;margin-top:22px}
+.fc hr{width:60%;border:none;border-top:1px dashed var(--line);margin:18px 0 4px}
+.grades{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.g{border:none;border-radius:16px;padding:16px 6px;color:#fff;font-weight:800;font-size:18px;cursor:pointer}
+.g small{display:block;font-weight:600;opacity:.85;font-size:12px}
+.g0{background:var(--red)}.g1{background:var(--green)}
+.big{width:100%;border:none;background:var(--acc);color:#fff;border-radius:14px;padding:15px;font-weight:800;font-size:17px;cursor:pointer;margin-top:14px}
+.big.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.done{text-align:center;padding:34px 10px}.done .e{font-size:56px}.done h2{margin:8px 0}.done p{color:var(--mute)}
+.fc{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.swlab{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:22px;font-weight:800;padding:6px 14px;border-radius:12px;background:var(--card);color:var(--mute);pointer-events:none}.swlab.ok{color:var(--green)}.swlab.no{color:var(--red)}
+.swhint{text-align:center;color:var(--mute);font-size:12px;margin-top:8px}
+#v-study{overflow-x:hidden}
+.fc.nf{cursor:default;min-height:220px}
+.fc.flip{animation:flip .28s ease}@keyframes flip{0%{transform:scale(.96);opacity:.6}100%{transform:none;opacity:1}}
+.fc.swr{transform:translateX(120%) rotate(12deg);transition:transform .18s}.fc.swl{transform:translateX(-120%) rotate(-12deg);transition:transform .18s}
+.fc .combo{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:800;color:var(--amber)}
+#st-body .opts{margin-top:12px}
+#st-body .inp{margin-top:14px}
+.goal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px auto;max-width:360px;text-align:left}
+.goal .gl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}.goal .gl b{color:var(--ink)}
+.pop{animation:pop .5s ease}@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.confetti span{position:absolute;top:-40px;animation:fall 2.6s ease-in forwards}@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.today .gbar{height:6px;background:rgba(255,255,255,.25);border-radius:99px;margin-top:10px;overflow:hidden}.today .gbar i{display:block;height:100%;background:#fff}
+.today.done .gbar{background:var(--line)}.today.done .gbar i{background:var(--green)}
+.seg{display:flex;gap:6px;margin:12px auto 4px;max-width:300px;background:var(--line);padding:4px;border-radius:14px}.seg button{flex:1;border:none;background:none;border-radius:11px;padding:8px 4px;font-weight:800;cursor:pointer}.seg button small{display:block;font-size:12px;color:var(--mute);font-weight:700}.seg button.on{background:var(--card);color:var(--acc);box-shadow:var(--sh)}.seg button:disabled{opacity:.45}
+.step{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px}.step button{width:56px;height:56px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-size:28px;font-weight:800;cursor:pointer}.step input{width:110px;height:64px;border-radius:16px;border:2px solid var(--acc);background:var(--card);text-align:center;font-size:30px;font-weight:800}.step input:focus{outline:none}.step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.step input{-moz-appearance:textfield;appearance:textfield}.mx{font-size:13px}
+.cnts{display:flex;gap:10px;margin:12px 0 6px}.cntb{flex:1}.cntb small{display:block;font-size:12px;color:var(--mute)}.lnk{background:none;border:none;color:var(--mute);text-decoration:underline;margin-top:14px;cursor:pointer;font-size:14px}.cntb{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:18px 0;font-size:24px;font-weight:800;cursor:pointer}
+.sum{display:flex;gap:8px;justify-content:center;margin:14px 0}.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--mute)}.sum b{display:block;font-size:20px;color:var(--ink)}
+</style>
+<section class="view" id="v-study">
+  <div class="bar"><button class="back" data-back>←</button><div class="prog"><i id="st-prog"></i></div><div class="cnt" id="st-cnt"></div></div>
+  <div id="st-body"></div>
+</section>
+
+<!-- QUIZ / WRITE -->
+<style>
+.q{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);padding:26px 18px;text-align:center}
+.q .w{font-size:30px;font-weight:800}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;font-weight:700;cursor:pointer;text-align:left}
+.opt.ok{border-color:var(--green);background:rgba(22,163,74,.12)}.opt.bad{border-color:var(--red);background:rgba(200,16,46,.1)}
+.inp{width:100%;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:20px;font-weight:700;text-align:center;margin-top:16px}
+.inp:focus{outline:none;border-color:var(--acc)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.keys button{border:1px solid var(--line);background:var(--card);border-radius:10px;width:42px;height:42px;font-weight:800;font-size:18px;cursor:pointer}
+.fb{margin-top:12px;font-weight:700;min-height:24px}.fb.ok{color:var(--green)}.fb.bad{color:var(--red)}.fb.mid{color:var(--amber)}
+</style>
+<section class="view" id="v-quiz">
+  <div class="bar"><button class="back" data-back>←</button><div class="prog"><i id="qz-prog"></i></div><div class="cnt" id="qz-cnt"></div></div>
+  <div id="qz-body"></div>
+</section>
+<section class="view" id="v-write">
+  <div class="bar"><button class="back" data-back>←</button><div class="prog"><i id="wr-prog"></i></div><div class="cnt" id="wr-cnt"></div></div>
+  <div id="wr-body"></div>
+</section>
+
+<!-- WORDS -->
+<style>
+.search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.filt{display:flex;gap:8px;margin:10px 0}
+.filt select{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.acts{display:flex;gap:8px;margin:10px 0}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;flex:1}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.danger{color:var(--red)}
+.list{display:grid;gap:6px}
+.it{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--line);display:inline-block}
+.dot.l1{background:var(--amber)}.dot.l2{background:var(--acc)}.dot.l3{background:var(--green)}
+.it .tr{font-weight:800}.it .ru{color:var(--mute);font-size:14px}.it .dk{margin-left:auto;font-size:11px;color:var(--mute);white-space:nowrap;text-align:right}
+.it .hk{color:var(--red);font-size:11px;font-weight:800}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--mute);margin:6px 0 10px;flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:4px}
+</style>
+<section class="view" id="v-words">
+  <input class="search" id="q" placeholder="Поиск: türkçe yoki o'zbekcha">
+  <div class="filt"><select id="fLvl"></select><select id="fUnit"></select></div>
+  <div class="acts"><button class="btn pri" id="addBtn">+ Слово</button><button class="btn" id="bulkBtn">Добавить списком</button></div>
+  <div class="legend"><span><i class="dot"></i>новое</span><span><i class="dot l1"></i>изучается</span><span><i class="dot l2"></i>знакомое</span><span><i class="dot l3"></i>выучено в обе стороны</span></div>
+  <div class="note" id="lcount"></div>
+  <div class="list" id="list"></div>
+</section>
+
+<!-- SETTINGS -->
+<style>
+.set{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 14px;box-shadow:var(--sh)}
+.set label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set label:last-child{border-bottom:none}
+.set input[type=number]{width:70px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-align:center}
+textarea{width:100%;min-height:110px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px}
+</style>
+<section class="view" id="v-settings">
+  <h3 style="margin-top:0">Учёба</h3>
+  <div class="set">
+    <label>Новых слов в день <input type="number" id="setNew" min="1" max="100"></label>
+    <label>Цель: ответов в день <input type="number" id="setGoal" min="10" max="300"></label>
+  </div>
+  <p class="note">Как это работает: каждое слово сначала учится с турецкого на узбекский. Когда слово правильно вспомнено, на следующий день к нему добавляется обратная карточка — с узбекского на турецкий. Слово считается выученным, когда оно вспоминается после пауз в 1, 4 и 12 дней в обе стороны (примерно через 2 недели).</p>
+  <div id="remBox" style="display:none"><h3>Напоминание</h3>
+  <div class="set">
+    <label>Напоминать каждый день <input type="checkbox" id="remOn"></label>
+    <label>Время <input type="time" id="remT" style="padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg)"></label>
+  </div></div>
+  <h3>Резервная копия</h3>
+  <p class="note">Прогресс хранится на этом устройстве. Время от времени сохраняй копию.</p>
+  <div class="acts"><button class="btn" id="expBtn">Скопировать копию</button><button class="btn" id="impBtn">Восстановить</button></div>
+  <h3>Сброс</h3>
+  <div class="acts"><button class="btn danger" id="resetBtn">Сбросить прогресс</button></div>
+  <p class="note">Слова сохранятся, сбросятся только интервалы повторения.</p>
+</section>
+</div>
+
+<!-- MODAL + NAV -->
+<style>
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.ov.on{display:flex}
+.md{background:var(--bg);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 16px 24px;max-height:90vh;overflow:auto}
+.md h2{margin:0 0 12px;font-size:20px}
+.md .f{display:block;margin-bottom:10px}.md .f span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.md .f input,.md .f select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:40}
+.nav button{flex:1;max-width:186px;border:none;background:none;padding:10px 0 12px;font-size:12px;font-weight:700;color:var(--mute);cursor:pointer}
+.nav button b{display:block;font-size:22px}
+.nav button.on{color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;text-align:center}
+.toast.on{opacity:1}
+</style>
+<div class="ov" id="ov"><div class="md" id="md"></div></div>
+<div class="toast" id="toast"></div>
+<nav class="nav">
+  <button data-go="home" class="on"><b>🏠</b>Главная</button>
+  <button data-go="words"><b>📚</b>Слова</button>
+  <button data-go="settings"><b>⚙️</b>Настройки</button>
+</nav>
+
+<script src="words_a1.js"></script>
+<script src="words_a2.js"></script>
+<script src="words_b1.js"></script>
+<script src="words_b2.js"></script>
+<script src="words_c1.js"></script>
+<script src="ex_a1.js"></script>
+<script src="ex_a2.js"></script>
+<script src="examples.js"></script>
+<script>
+const LEVELS=[['A1',6],['A2',6],['B1',6],['B2',5],['C1',6]];
+const UNITS=LEVELS.flatMap(([l,n])=>Array.from({length:n},(_,i)=>[l,i+1]));
+const LS='bibitopic.v1', DAY=864e5;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const sod=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+const uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const S0=()=>({seen:0,reps:0,iv:0,ease:2.5,due:0,lapses:0});
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// ---------- Слова из книги ----------
+function parseBook(){
+  const out=[];const B=(typeof BOOK!=='undefined')?BOOK:{};
+  for(const k in B){const[lvl,u]=k.split('.');const used={};
+    B[k].split('\n').forEach(l=>{l=l.trim();if(!l)return;const p=l.split('|').map(s=>s.trim());if(!p[0]||!p[1])return;
+      let id=k+'.'+p[0];if(used[id])id+='#'+(++used[id]);else used[id]=1;
+      out.push({id,lvl,unit:+u,tr:p[0],uz:p[1],ex:p[2]||'',book:1})})}
+  return out;
+}
+function fresh(){return{cards:[],settings:{newPerDay:15,cur:{lvl:'A1',unit:1}},daily:{date:'',newDone:0,extra:0},streak:{last:'',count:0},log:{}}}
+let S=null;try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(!S||!Array.isArray(S.cards))S=fresh();
+S.settings.cur=S.settings.cur||{lvl:'A1',unit:1};
+(function merge(){ // новые слова из книги добавляются, прогресс сохраняется
+  const book=parseBook(),ids=new Set(book.map(b=>b.id)),have=new Map(S.cards.map(c=>[c.id,c]));
+  book.forEach(b=>{const c=have.get(b.id);if(c)Object.assign(c,{tr:b.tr,uz:b.uz,ex:b.ex,lvl:b.lvl,unit:b.unit});else S.cards.push({...b,...S0()})});
+  S.cards=S.cards.filter(c=>!c.book||ids.has(c.id));
+})();
+const EXM=(typeof EX!=='undefined')?EX:{};
+const egOf=c=>EXM[c.lvl+'.'+c.unit+'.'+c.tr]||'';
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function rollDay(){if(S.daily.date!==today())S.daily={date:today(),newDone:0,extra:0}}
+save();
+
+// ---------- Интервальное повторение: 2 кнопки, 2 направления ----------
+// d='f': türkçe → o'zbekcha, d='r': o'zbekcha → türkçe
+const st=(c,d)=>d==='r'?(c.r||(c.r=S0())):c;
+function nextIv(s){return s.reps===0?1:s.reps===1?3:Math.max(s.iv+1,Math.round(s.iv*s.ease))}
+const fmtIv=d=>d<30?d+' д':Math.round(d/30)+' мес';
+function rate(c,d,ok,practice){
+  rollDay();const s=st(c,d);
+  if(d==='f'&&!s.seen){s.seen=1;S.daily.newDone++}
+  if(practice){ // трудные слова: тренировка без сдвига интервалов
+    c.hard=ok?Math.max(0,(c.hard||0)-1):Math.min(5,(c.hard||0)+1);
+  }else if(!ok){
+    if(s.iv>0)c.hard=Math.min(5,(c.hard||0)+1); // забыла уже выученное
+    s.lapses++;s.reps=0;s.iv=0;s.ease=Math.max(1.3,s.ease-.2);s.due=Date.now()+60e3;
+  }else{
+    s.iv=nextIv(s);s.reps++;s.due=sod()+s.iv*DAY;
+    if(c.hard&&s.iv>=3)c.hard=Math.max(0,c.hard-1);
+    if(d==='f'){const r=st(c,'r');if(!r.seen){r.seen=1;r.due=sod()+DAY}} // обратная карточка — с завтрашнего дня
+  }
+  activity();save();
+}
+function activity(){const t=today();S.log[t]=(S.log[t]||0)+1;
+  if(S.streak.last!==t){const y=dstr(new Date(Date.now()-DAY));S.streak.count=S.streak.last===y?S.streak.count+1:1;S.streak.last=t}}
+const endToday=()=>sod()+DAY;
+const dueF=c=>c.seen&&c.due<endToday();
+const dueR=c=>c.r&&c.r.seen&&c.r.due<endToday();
+const isDue=c=>dueF(c)||dueR(c);
+const dueItems=f=>{const o=[];for(const c of S.cards){if(!f(c))continue;if(dueF(c))o.push([c,'f']);if(dueR(c))o.push([c,'r'])}return o};
+const newLeft=()=>{rollDay();return Math.max(0,S.settings.newPerDay+(S.daily.extra||0)-S.daily.newDone)};
+const level=c=>{if(!c.seen)return 0;const m=Math.min(c.iv,c.r&&c.r.seen?c.r.iv:0);return m<3?1:m<14?2:3}; // знаю: вспомнила на след. день; выучено: прошла паузы 1→4→12 дней в обе стороны
+const hardCards=()=>S.cards.filter(c=>(c.hard||0)>=2);
+function newFromCur(n){ // новые слова: сначала юнит с уроков, потом следующие
+  const cur=S.settings.cur;let i=UNITS.findIndex(([l,u])=>l===cur.lvl&&u===cur.unit);if(i<0)i=0;
+  const out=[];for(;i<UNITS.length&&out.length<n;i++){const[l,u]=UNITS[i];for(const c of S.cards){if(out.length>=n)break;if(c.lvl===l&&c.unit===u&&!c.seen)out.push([c,'f'])}}
+  return out;
+}
+function interleave(a,b){if(!b.length)return a;const o=[],step=Math.max(1,Math.round(a.length/(b.length+1)));let j=0;a.forEach((x,i)=>{o.push(x);if((i+1)%step===0&&j<b.length)o.push(b[j++])});while(j<b.length)o.push(b[j++]);return o}
+function todayPlan(){rollDay();const due=dueItems(()=>true);return{due:due.length,nw:newFromCur(newLeft()).length}}
+
+// ---------- Навигация ----------
+let curLvl=S.settings.cur.lvl,scope={lvl:'A1',unit:1},ret='home',mode='unit';
+const inScope=c=>scope.all||(c.lvl===scope.lvl&&(!scope.unit||c.unit===scope.unit));
+const scopeName=()=>scope.all?'Все слова':scope.unit?scope.lvl+' · Unit '+scope.unit:'Весь '+scope.lvl;
+function go(v){
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v||(v==='unit'&&b.dataset.go==='home')));
+  window.scrollTo(0,0);
+  ({home:renderHome,unit:renderUnit,study:startStudy,quiz:startQuiz,write:startWrite,words:renderList,settings:renderSettings}[v]||(()=>{}))();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-go]');if(b){const g=b.dataset.go;if(g==='home')ret='home';if(g==='study'&&b.closest('#v-unit'))mode='unit';go(g);return}
+  if(e.target.closest('[data-back]'))go(ret);
+});
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+// ---------- Главная ----------
+function renderHome(){
+  rollDay();
+  const p=todayPlan(),mins=Math.max(1,Math.round((p.due+p.nw*1.6)*9/60));
+  const b=$('#todayBtn');b.classList.toggle('done',!p.due&&!p.nw);
+  if(p.due||p.nw){$('#tdT').textContent='▶ Занятие на сегодня';$('#tdD').textContent=[p.due?p.due+' повторить':'',p.nw?p.nw+' новых':''].filter(Boolean).join(' · ')+' · порции по ~3 мин'}
+  else{$('#tdT').textContent='✓ На сегодня всё сделано';$('#tdD').textContent='Можно взять ещё новых слов или пройти тест в юните'}
+  $('#tdG').style.width=Math.min(100,doneToday()/goal()*100)+'%';$('#tdD').textContent+=' · цель '+Math.min(doneToday(),goal())+'/'+goal();
+  const cur=S.settings.cur;$('#curL').textContent=cur.lvl+' · Unit '+cur.unit;
+  const h=hardCards().length;$('#hardBtn').style.display=h?'flex':'none';$('#hardN').textContent=h;
+  $('#streak').textContent='🔥 '+(S.streak.last===today()||S.streak.last===dstr(new Date(Date.now()-DAY))?S.streak.count:0);
+  $('#lvls').innerHTML=LEVELS.map(([l])=>{const n=S.cards.filter(c=>c.lvl===l).length;return`<button class="lv ${l===curLvl?'on':''}" data-lvl="${l}">${l}<small>${n?n+' слов':'—'}</small></button>`}).join('');
+  const cnt=LEVELS.find(x=>x[0]===curLvl)[1],lc=S.cards.filter(c=>c.lvl===curLvl);
+  const bar=(arr)=>{const n=arr.filter(c=>level(c)===3).length,s=arr.filter(c=>c.seen&&level(c)<3).length;return`<div class="pb"><i style="width:${n/arr.length*100}%"></i><i class="y" style="width:${s/arr.length*100}%"></i></div>`};
+  let html='';
+  if(lc.length){const ln=lc.filter(c=>level(c)===3).length,ld=lc.filter(isDue).length;
+    html+=`<button class="un all" data-unit="0"><span class="num">${curLvl}</span><span class="bd"><div class="t">Весь уровень ${curLvl}</div><div class="d">${lc.length} слов · выучено ${ln}</div>${bar(lc)}</span>${ld?`<span class="badge">${ld}</span>`:''}</button>`}
+  for(let u=1;u<=cnt;u++){
+    const uc=lc.filter(c=>c.unit===u),n=uc.filter(c=>level(c)===3).length,s=uc.filter(c=>c.seen).length,d=uc.filter(isDue).length,now=cur.lvl===curLvl&&cur.unit===u;
+    if(!uc.length){html+=`<div class="un empty"><span class="num">${u}</span><span class="bd"><div class="t">Unit ${u}</div><div class="d">слова ещё не добавлены</div></span></div>`;continue}
+    html+=`<button class="un ${now?'now':''}" data-unit="${u}"><span class="num">${u}</span><span class="bd"><div class="t">Unit ${u}${now?'<span class="now-t">📌 НА УРОКАХ</span>':''}</div><div class="d">${uc.length} слов · начато ${s} · знаю ${uc.filter(c=>level(c)>=2).length}</div>${bar(uc)}</span>${d?`<span class="badge">${d}</span>`:''}</button>`;
+  }
+  $('#units').innerHTML=html;
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*DAY);return{k:dstr(d),l:['вс','пн','вт','ср','чт','пт','сб'][d.getDay()]}});
+  const mx=Math.max(10,...days.map(d=>S.log[d.k]||0));
+  $('#week').innerHTML=days.map(d=>`<div><i style="height:${Math.round((S.log[d.k]||0)/mx*40)+3}px"></i>${d.l}</div>`).join('');
+}
+$('#lvls').onclick=e=>{const b=e.target.closest('[data-lvl]');if(b){curLvl=b.dataset.lvl;renderHome()}};
+$('#units').onclick=e=>{const b=e.target.closest('[data-unit]');if(!b)return;scope={lvl:curLvl,unit:+b.dataset.unit||0};ret='unit';go('unit')};
+$('#todayBtn').onclick=()=>{mode='today';scope={all:1};ret='home';go('study')};
+$('#hardBtn').onclick=()=>{mode='hard';scope={all:1};ret='home';go('study')};
+$('#curBtn').onclick=()=>pickCur();
+function pickCur(){
+  const c=S.settings.cur;
+  modal(`<h2>Какой юнит сейчас проходят на уроках?</h2><p class="note">Новые слова в «Занятии на сегодня» будут браться отсюда. Когда юнит закончится — из следующего.</p>${placeFields(c.lvl,c.unit)}<div class="acts"><button class="btn pri" id="pcOk">Сохранить</button><button class="btn" id="pcNo">Отмена</button></div>`);
+  bindPlace();$('#pcNo').onclick=close;
+  $('#pcOk').onclick=()=>{S.settings.cur={lvl:$('#pL').value,unit:+$('#pU').value};curLvl=S.settings.cur.lvl;save();close();renderHome();toast('📌 '+S.settings.cur.lvl+' · Unit '+S.settings.cur.unit)};
+}
+
+// ---------- Экран юнита ----------
+function renderUnit(){
+  rollDay();const sc=S.cards.filter(inScope);
+  $('#u-title').textContent=scopeName();
+  $('#u-new').textContent=sc.filter(c=>!c.seen).length;
+  $('#u-work').textContent=sc.filter(c=>level(c)===1).length;
+  $('#u-know').textContent=sc.filter(c=>level(c)===2).length;
+  $('#u-learned').textContent=sc.filter(c=>level(c)===3).length;
+  const du=sc.filter(isDue).length;$('#u-tot').textContent=sc.length+' слов'+(du?' · '+du+' пора повторить':'');
+  const un=sc.filter(c=>!c.seen).length;$('#u-cardsD').textContent=un?`Слова юнита порциями по ${BATCH} · осталось ${un} новых`:'Все слова начаты — повторение в нужный момент';
+  $('#u-cur').style.display=scope.unit?'flex':'none';
+}
+$('#u-list').onclick=()=>{fL=scope.lvl;fU=scope.unit||0;$('#q').value='';go('words')};
+$('#u-cur').onclick=()=>{S.settings.cur={lvl:scope.lvl,unit:scope.unit};save();toast('📌 Теперь на уроках: '+scope.lvl+' · Unit '+scope.unit)};
+
+// ---------- Занятие: карточки + выбор + ввод ----------
+let Q=[],total=0,shown=false,cur=null,stats={},kind='card',answered=false,ansTok=0;const BATCH=20,PORTION=20;
+const PRAISE=['Отлично! 🌟','Умница! 💪','Так держать! 🚀','Супер! ✨','Молодец! 🎉','Бомба! 💥','Прекрасно! 🌸'];
+const goal=()=>S.settings.goal||40;
+const doneToday=()=>S.log[today()]||0;
+function startStudy(){
+  rollDay();stats={rev:0,nw:0,bad:0,ids:new Set(),combo:0,best:0,goalBefore:doneToday()>=goal()};
+  if(mode==='today'){const due=shuffle(dueItems(()=>true));Q=interleave(due,newFromCur(newLeft())).slice(0,PORTION)}
+  else if(mode==='hard'){Q=shuffle(hardCards()).slice(0,PORTION).map(c=>[c,c.r&&c.r.seen?'r':'f'])}
+  else{const due=shuffle(dueItems(inScope)),nw=S.cards.filter(c=>inScope(c)&&!c.seen).slice(0,BATCH).map(c=>[c,'f']);Q=interleave(due,nw)} // в юните — без дневного лимита, порциями
+  total=Q.length;nextCard();
+}
+function nextCard(){
+  const done=total-Q.length;
+  $('#st-prog').style.width=(total?done/total*100:100)+'%';$('#st-cnt').textContent=total?done+'/'+total:'';
+  if(!Q.length){finish();return}
+  cur=Q[0];shown=false;answered=false;kind=pickKind(cur);drawCard();
+}
+// Разнообразие: новое слово — карточка; знакомое — карточка, выбор из 4 или ввод
+function pickKind(it){
+  const[c,d]=it,s=st(c,d);
+  if(mode==='hard')return Math.random()<.5?'card':d==='r'?'type':'choice';
+  if(it[2])return 'choice';                 // повторная проверка нового слова
+  if(!s.seen||s.reps===0&&!s.lapses)return 'card';
+  const r=Math.random();
+  if(r<.45)return 'card';
+  if(d==='r'&&r>.8)return 'type';
+  return 'choice';
+}
+function remainingToday(){return dueItems(()=>true).length+newFromCur(newLeft()).length}
+function finish(){
+  let unseen=0,rest=0;
+  if(mode==='today')rest=remainingToday();else if(mode==='unit')unseen=S.cards.filter(c=>inScope(c)&&!c.seen).length;else if(mode==='hard')rest=hardCards().length;
+  const any=stats.ids.size,g=goal(),dn=doneToday(),goalNow=!stats.goalBefore&&dn>=g;
+  const praise=PRAISE[Math.random()*PRAISE.length|0];
+  let h=`<div class="done">`;
+  if(goalNow)h+=`<div class="e pop">🎯</div><h2>Цель на сегодня выполнена!</h2><p>${dn} ответов сегодня. Ты супер! 🌸</p>`;
+  else h+=`<div class="e pop">${total?'🎉':'👌'}</div><h2>${total?praise:mode==='hard'?'Трудных слов нет':'Сейчас нечего повторять'}</h2>`;
+  if(total)h+=`<div class="sum"><div><b>${stats.rev}</b>повторено</div><div><b>${stats.nw}</b>новых</div><div><b>${stats.best}</b>лучшая серия</div></div>`;
+  h+=`<div class="goal"><div class="gl"><span>Цель на сегодня</span><b>${Math.min(dn,g)}/${g}</b></div><div class="pb"><i style="width:${Math.min(100,dn/g*100)}%"></i></div></div>`;
+  if(mode==='today')h+=`<p>${rest?`На сегодня осталось ещё ${rest} карточек — можно сейчас или зайти позже 🙂`:'На сегодня всё! Следующие повторения появятся завтра.'}</p>`;
+  if(mode==='unit')h+=`<p>${unseen?`В юните осталось ещё ${unseen} новых слов.`:'Все слова юнита начаты!'}</p>`;
+  if(mode==='hard')h+=`<p>Слово уходит из трудных, когда его несколько раз подряд вспоминают правильно.</p>`;
+  const more=mode==='today'&&rest?'Ещё порция':mode==='unit'&&unseen?'Следующие '+Math.min(BATCH,unseen)+' слов':mode==='hard'&&rest?'Ещё порция':'';
+  if(more)h+=`<button class="big" id="moreNew">${more}</button>`;
+  if(mode==='today'&&!rest)h+=`<button class="big" id="moreNew">Взять ещё 10 новых слов</button>`;
+  if(any>=4&&mode!=='hard')h+=`<button class="big ghost" id="fixQuiz">Закрепить: тест по этим словам</button>`;
+  h+=`<button class="big ghost" data-back>На сегодня хватит</button></div>`;
+  $('#st-body').innerHTML=h;
+  if(goalNow)confetti();
+  const m=$('#moreNew');if(m)m.onclick=()=>{rollDay();if(mode==='today'&&!rest){S.daily.extra=(S.daily.extra||0)+10;save()}startStudy()};
+  const fq=$('#fixQuiz');if(fq)fq.onclick=()=>{quizSet=S.cards.filter(c=>stats.ids.has(c.id));go('quiz')};
+  renderHome();
+}
+function exampleHtml(c){const eg=egOf(c);if(!eg)return'';const k=eg.indexOf(' — '),t=k<0?eg:eg.slice(0,k),u=k<0?'':eg.slice(k+3);return`<div class="eg">${esc(t)}${u?`<i>${esc(u)}</i>`:''}</div>`}
+function drawCard(){
+  const[c,d]=cur,isF=d==='f',w=isF?c.tr:c.uz,a=isF?c.uz:c.tr,s=st(c,d);
+  const badge=mode==='hard'?'<span class="new h">трудное</span>':!s.seen&&isF?'<span class="new">новое</span>':!isF&&s.reps===0?'<span class="new r">обратная</span>':'';
+  const combo=stats.combo>=3?`<span class="combo">🔥 ${stats.combo}</span>`:'';
+  if(kind==='choice'){
+    const opts=shuffle([c,...distractors(c)]);
+    $('#st-body').innerHTML=`<div class="fc nf"><span class="tag">${esc(c.lvl+' · Unit '+c.unit)}</span>${badge}${combo}<div class="ask">${isF?'Выбери перевод':'Выбери, как по-турецки'}</div><div class="w">${esc(w)}</div></div><div class="opts">${opts.map(o=>`<button class="opt" data-id="${esc(o.id)}">${esc(isF?o.uz:o.tr)}</button>`).join('')}</div>`;
+    return;
+  }
+  if(kind==='type'){
+    $('#st-body').innerHTML=`<div class="fc nf"><span class="tag">${esc(c.lvl+' · Unit '+c.unit)}</span>${badge}${combo}<div class="ask">Напиши по-турецки</div><div class="w">${esc(c.uz)}</div><input class="inp" id="stIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="..."><div class="keys">${['ç','ğ','ı','İ','ö','ş','ü','â'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><div class="fb" id="stFb"></div></div><button class="big" id="stCheck">Проверить</button><button class="big ghost" id="stSkip">Не помню</button>`;
+    const inp=$('#stIn');setTimeout(()=>inp.focus(),50);inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();checkType()}};
+    return;
+  }
+  let h=`<div class="fc ${shown?'flip':''}" id="fc"><span class="tag">${esc(c.lvl?c.lvl+' · Unit '+c.unit:'')}</span>${badge}${combo}<div class="ask">${isF?'Что это значит?':'Как по-турецки?'}</div><div class="w">${esc(w)}</div>`;
+  if(shown){h+=`<hr><div class="a">${esc(a)}</div>`;if(c.ex)h+=`<div class="ex">${esc(c.ex)}</div>`;h+=exampleHtml(c)}
+  else h+=`<div class="hint">Вспомни и нажми (или потяни) карточку</div>`;
+  h+='</div>';
+  if(shown){const lbl=mode==='hard'?'':fmtIv(nextIv(s));h+=`<div class="grades"><button class="g g0" data-g="0">Не помню<small>ещё раз</small></button><button class="g g1" data-g="1">Помню<small>${lbl?'через '+lbl:'отлично'}</small></button></div><div class="swhint">или потяни карточку: ← не помню · помню →</div>`}
+  else h+=`<button class="big" id="showBtn">Показать ответ</button>`;
+  $('#st-body').innerHTML=h;
+}
+function afterAnswer(ok,extraHtml){ // для выбора и ввода: показать правильный ответ и пример, затем дальше
+  answered=true;const[c,d]=cur;
+  const fc=$('#st-body .fc');fc.insertAdjacentHTML('beforeend',`<hr><div class="a">${esc(kind==='type'||d==='r'?c.tr:c.uz)}</div>${extraHtml||''}${exampleHtml(c)}`);
+  const btns=$('#st-body').querySelectorAll('#stCheck,#stSkip');btns.forEach(b=>b.remove());
+  $('#st-body').insertAdjacentHTML('beforeend',`<button class="big" id="stNext">Дальше →</button>`);
+  $('#stNext').onclick=()=>grade(ok);
+  const tok=++ansTok;if(ok)setTimeout(()=>{if(tok===ansTok&&answered&&$('#stNext'))grade(ok)},1100);
+}
+function checkType(skip){
+  if(answered)return;const[c]=cur,v=$('#stIn').value,fb=$('#stFb');let ok=false;
+  if(!skip&&trLow(v)===trLow(c.tr)){ok=true;fb.className='fb ok';fb.textContent='Верно! ✓'}
+  else if(!skip&&plain(v)===plain(c.tr)){ok=true;fb.className='fb mid';fb.textContent='Почти! Проверь буквы ç ğ ı ö ş ü'}
+  else{fb.className='fb bad';fb.textContent=skip?'Ничего, запомним 🙂':'Не совсем'}
+  afterAnswer(ok);
+}
+function reveal(){if(!shown&&kind==='card'){shown=true;drawCard()}}
+$('#st-body').addEventListener('click',e=>{
+  const k=e.target.closest('[data-k]');if(k){const inp=$('#stIn');const s=inp.selectionStart??inp.value.length;inp.value=inp.value.slice(0,s)+k.dataset.k+inp.value.slice(inp.selectionEnd??s);inp.focus();inp.setSelectionRange(s+1,s+1);return}
+  if(e.target.closest('#stCheck')){checkType();return}
+  if(e.target.closest('#stSkip')){checkType(true);return}
+  const o=e.target.closest('.opt');
+  if(o&&kind==='choice'&&!answered){
+    const ok=o.dataset.id===cur[0].id;
+    document.querySelectorAll('#st-body .opt').forEach(x=>{if(x.dataset.id===cur[0].id)x.classList.add('ok')});
+    if(!ok)o.classList.add('bad');
+    afterAnswer(ok);return;
+  }
+  const g=e.target.closest('[data-g]');if(g){grade(+g.dataset.g===1);return}
+  if(dragged&&e.target.closest('#fc')){dragged=false;return}
+  if(e.target.closest('#fc')||e.target.closest('#showBtn'))reveal();
+});
+// Свайпы (палец и мышь): вправо — «Помню», влево — «Не помню». Карточка едет за рукой.
+let drag=null,dragged=false;
+$('#st-body').addEventListener('pointerdown',e=>{
+  const fc=e.target.closest('#fc');if(!fc||kind!=='card')return;
+  drag={x:e.clientX,y:e.clientY,fc,id:e.pointerId};dragged=false;fc.classList.remove('flip');fc.style.transition='none';
+});
+window.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!dragged&&Math.abs(dx)<10)return;
+  if(!dragged&&Math.abs(dy)>Math.abs(dx))return;
+  dragged=true;
+  drag.fc.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+  const k=Math.min(1,Math.abs(dx)/120);
+  drag.fc.style.boxShadow=shown?`0 0 0 ${3*k}px ${dx>0?'rgba(22,163,74,'+k+')':'rgba(200,16,46,'+k+')'}`:'';
+  let lab=drag.fc.querySelector('.swlab');if(!lab){lab=document.createElement('div');lab.className='swlab';drag.fc.appendChild(lab)}
+  lab.textContent=!shown?'↺ перевернуть':dx>0?'✓ Помню':'✗ Не помню';lab.className='swlab '+(!shown?'':dx>0?'ok':'no');lab.style.opacity=k;
+});
+window.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,fc=drag.fc;drag=null;
+  if(!dragged)return;
+  fc.style.transition='transform .18s, box-shadow .18s';
+  if(Math.abs(dx)<90){fc.style.transform='';fc.style.boxShadow='';const l=fc.querySelector('.swlab');if(l)l.remove();return}
+  if(!shown){fc.style.transform='';reveal();return}
+  fc.style.transform=`translateX(${dx>0?130:-130}%) rotate(${dx>0?15:-15}deg)`;
+  setTimeout(()=>grade(dx>0),170);
+});
+window.addEventListener('pointercancel',()=>{if(drag){drag.fc.style.transform='';drag=null}});
+function grade(ok){
+  answered=false;ansTok++;
+  const it=Q.shift(),[c,d]=it,s=st(c,d),wasNew=d==='f'&&!s.seen;
+  if(!stats.ids.has(c.id)){stats.ids.add(c.id);if(wasNew)stats.nw++;else stats.rev++}
+  if(ok){stats.combo++;stats.best=Math.max(stats.best,stats.combo);if(stats.combo%5===0)toast('🔥 '+stats.combo+' подряд! '+PRAISE[Math.random()*PRAISE.length|0])}
+  else{stats.bad++;stats.combo=0}
+  if(it[2]&&ok){activity();save()}            // повторная проверка нового слова: интервал не трогаем
+  else rate(c,d,ok,mode==='hard');
+  if(!stats.goalBefore&&doneToday()===goal())toast('🎯 Цель на сегодня выполнена!');
+  if(!ok){Q.splice(Math.min(3,Q.length),0,[c,d]);total++}            // «Не помню» — вернётся через пару карточек
+  else if(wasNew){Q.splice(Math.min(7,Q.length),0,[c,'f',1]);total++} // новое слово — ещё одна проверка позже
+  nextCard();
+}
+document.addEventListener('keydown',e=>{
+  if(!$('#v-study').classList.contains('on')||!cur||!Q.length)return;
+  if(kind!=='card'){if(answered&&e.key==='Enter'){e.preventDefault();const n=$('#stNext');if(n)n.click()}else if(kind==='choice'&&/^[1-4]$/.test(e.key)){const o=document.querySelectorAll('#st-body .opt')[+e.key-1];if(o)o.click()}return}
+  if(e.code==='Space'||e.code==='Enter'){e.preventDefault();reveal()}
+  if(shown&&(e.key==='1'||e.key==='ArrowLeft'))grade(false);
+  if(shown&&(e.key==='2'||e.key==='ArrowRight'))grade(true);
+});
+function confetti(){
+  const box=document.createElement('div');box.className='confetti';
+  const em=['🎉','🌸','⭐','💖','✨','🎊'];
+  for(let i=0;i<28;i++){const s=document.createElement('span');s.textContent=em[i%em.length];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.6+'s';s.style.fontSize=(18+Math.random()*18)+'px';box.appendChild(s)}
+  document.body.appendChild(box);setTimeout(()=>box.remove(),3200);
+}
+
+// ---------- Тест ----------
+let quizSet=null;
+function pool(){const p=S.cards.filter(inScope);const seen=p.filter(c=>c.seen);return seen.length>=8?seen:p}
+let QZ=[],qzi=0,qzOk=0;
+
+// Выбор количества: сколько вопросов решать
+const COUNTS=[10,20,30,50];
+let poolMode='seen',lastCount=20;
+function poolFor(m){const p=S.cards.filter(inScope);return m==='all'?p:p.filter(c=>c.seen)}
+// Выбор: из каких слов и сколько. cb(n, list)
+function askCount(body,title,_size,cb){
+  const seenN=poolFor('seen').length;
+  if(seenN<4)poolMode='all';
+  const draw=()=>{
+    const size=poolFor(poolMode).length;
+    body.innerHTML=`<div class="done"><div class="e">🎯</div><h2>${title}</h2>
+    ${seenN>=4?`<div class="seg"><button class="${poolMode==='seen'?'on':''}" data-pm="seen">Изученные</button><button class="${poolMode==='all'?'on':''}" data-pm="all">Весь юнит</button></div>`:''}
+    <p>Сколько слов? <span class="mx">(до ${size})</span></p>
+    <div class="step"><button data-st="-5">−</button><input id="cntIn" type="number" inputmode="numeric" min="1" max="${size}" value="${Math.min(lastCount,size)}"><button data-st="5">+</button></div>
+    <button class="big" id="cntGo">Начать</button><button class="big ghost" id="cntAll">Все слова (${size})</button></div>`;
+    const inp=body.querySelector('#cntIn'),clamp=v=>Math.max(1,Math.min(size,Math.round(+v)||1));
+    body.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{lastCount=clamp(inp.value);poolMode=b.dataset.pm;draw()});
+    body.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{inp.value=clamp(+inp.value+ +b.dataset.st)});
+    const go=n=>{lastCount=n;cb(n,poolFor(poolMode))};
+    body.querySelector('#cntGo').onclick=()=>go(clamp(inp.value));
+    body.querySelector('#cntAll').onclick=()=>go(size);
+    inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go(clamp(inp.value))}};
+  };draw();
+}
+// Берём сначала слова, которые в этой серии ещё не спрашивали
+function takeFresh(list,n,asked){const a=shuffle(list.filter(c=>!asked.has(c.id))),b=shuffle(list.filter(c=>asked.has(c.id)));const r=[...a,...b].slice(0,n);r.forEach(c=>asked.add(c.id));return r}
+function endScreen(body,emoji,ok,n,msg,lastN,again,pick){
+  body.innerHTML=`<div class="done"><div class="e pop">${emoji}</div><h2>${ok} из ${n}</h2><p>${msg}</p><button class="big" id="agN">Ещё ${lastN}</button><button class="big ghost" data-back>Хватит</button><button class="lnk" id="agP">выбрать другое количество</button></div>`;
+  $('#agN').onclick=again;$('#agP').onclick=pick;
+}
+let qzN=10,qzAsked=new Set(),qzPool=[];
+function startQuiz(){
+  qzAsked=new Set();
+  if(quizSet){qzPool=quizSet;quizSet=null;runQuiz(qzPool.length);return}
+  qzPool=pool();$('#qz-prog').style.width='0';$('#qz-cnt').textContent='';
+  askCount($('#qz-body'),'Тест',qzPool.length,runQuiz);
+}
+function runQuiz(n,list){if(list)qzPool=list;qzN=n;QZ=takeFresh(qzPool,n,qzAsked);qzi=0;qzOk=0;drawQuiz()}
+function distractors(c){
+  const ok=x=>x.id!==c.id&&x.tr!==c.tr&&x.uz!==c.uz;
+  const same=shuffle(S.cards.filter(x=>ok(x)&&x.lvl===c.lvl&&x.unit===c.unit));
+  const pick=[],seenTxt=new Set();
+  for(const x of [...same,...shuffle(S.cards.filter(ok))]){if(seenTxt.has(x.uz)||seenTxt.has(x.tr))continue;seenTxt.add(x.uz);seenTxt.add(x.tr);pick.push(x);if(pick.length===3)break}
+  return pick;
+}
+function wrongAnswer(c){c.hard=Math.min(5,(c.hard||0)+1);if(c.seen)c.due=0}
+function drawQuiz(){
+  $('#qz-prog').style.width=(QZ.length?qzi/QZ.length*100:0)+'%';$('#qz-cnt').textContent=QZ.length?qzi+'/'+QZ.length:'';
+  if(qzi>=QZ.length){const good=qzOk>=QZ.length*.8;endScreen($('#qz-body'),good?'🏆':'💪',qzOk,QZ.length,good?'Отлично!':'Слова с ошибками попали в «Трудные слова» и на повторение.',qzN,()=>runQuiz(qzN,qzPool),()=>askCount($('#qz-body'),'Тест',qzPool.length,runQuiz));return}
+  const c=QZ[qzi],rev=Math.random()<.4,opts=shuffle([c,...distractors(c)]);
+  $('#qz-body').dataset.lock='';
+  $('#qz-body').innerHTML=`<div class="q"><div class="note">${rev?'Как будет по-турецки?':'Что значит это слово?'}</div><div class="w">${esc(rev?c.uz:c.tr)}</div></div><div class="opts">${opts.map(o=>`<button class="opt" data-id="${esc(o.id)}">${esc(rev?o.tr:o.uz)}</button>`).join('')}</div>`;
+  $('#qz-body').onclick=e=>{
+    const b=e.target.closest('.opt');if(!b||$('#qz-body').dataset.lock)return;
+    $('#qz-body').dataset.lock='1';const ok=b.dataset.id===c.id;
+    document.querySelectorAll('.opt').forEach(x=>{if(x.dataset.id===c.id)x.classList.add('ok')});
+    if(ok)qzOk++;else{b.classList.add('bad');wrongAnswer(c)}
+    activity();save();
+    setTimeout(()=>{qzi++;drawQuiz()},ok?700:1700);
+  };
+}
+
+// ---------- Написание ----------
+const trLow=s=>s.replace(/\(.*?\)/g,'').trim().toLocaleLowerCase('tr-TR').replace(/[.!?,]/g,'').replace(/\s+/g,' ').trim();
+const plain=s=>trLow(s).replace(/[çğıöşüâîû]/g,ch=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i',û:'u'}[ch]));
+let WR=[],wri=0,wrOk=0,wrState=0;
+let wrN=10,wrAsked=new Set(),wrPool=[];
+function startWrite(){wrAsked=new Set();wrPool=pool();$('#wr-prog').style.width='0';$('#wr-cnt').textContent='';askCount($('#wr-body'),'Написание',wrPool.length,runWrite)}
+function runWrite(n,list){if(list)wrPool=list;wrN=n;WR=takeFresh(wrPool,n,wrAsked);wri=0;wrOk=0;drawWrite()}
+function drawWrite(){
+  $('#wr-prog').style.width=(WR.length?wri/WR.length*100:0)+'%';$('#wr-cnt').textContent=WR.length?wri+'/'+WR.length:'';
+  if(wri>=WR.length){endScreen($('#wr-body'),'✍️',wrOk,WR.length,'Правописание — самое сложное. Умница!',wrN,()=>runWrite(wrN,wrPool),()=>askCount($('#wr-body'),'Написание',wrPool.length,runWrite));return}
+  const c=WR[wri];wrState=0;
+  $('#wr-body').innerHTML=`<div class="q"><div class="note">Напиши по-турецки</div><div class="w">${esc(c.uz)}</div><input class="inp" id="wrIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="..."><div class="keys">${['ç','ğ','ı','İ','ö','ş','ü','â'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><div class="fb" id="wrFb"></div></div><button class="big" id="wrBtn">Проверить</button><button class="big ghost" id="wrSkip">Не знаю</button>`;
+  const inp=$('#wrIn');setTimeout(()=>inp.focus(),50);
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}};
+  $('#wr-body').querySelector('.keys').onclick=e=>{const k=e.target.dataset.k;if(!k)return;const s=inp.selectionStart??inp.value.length;inp.value=inp.value.slice(0,s)+k+inp.value.slice(inp.selectionEnd??s);inp.focus();inp.setSelectionRange(s+1,s+1)};
+  $('#wrBtn').onclick=()=>check();$('#wrSkip').onclick=()=>{inp.value='';check(true)};
+  function check(skip){
+    if(wrState){wri++;drawWrite();return}
+    const v=inp.value,fb=$('#wrFb');wrState=1;
+    if(!skip&&trLow(v)===trLow(c.tr)){wrOk++;fb.className='fb ok';fb.textContent='Верно! ✓';if(c.hard)c.hard--}
+    else if(!skip&&plain(v)===plain(c.tr)){wrOk++;fb.className='fb mid';fb.innerHTML='Почти! Обрати внимание на буквы: <b>'+esc(c.tr)+'</b>'}
+    else{fb.className='fb bad';fb.innerHTML='Правильно: <b>'+esc(c.tr)+'</b>';wrongAnswer(c)}
+    activity();save();
+    $('#wrBtn').textContent='Дальше →';$('#wrSkip').style.display='none';
+  }
+}
+
+// ---------- Словарь ----------
+let fL='',fU=0;
+function unitOpts(l,sel,withAll){const n=(LEVELS.find(x=>x[0]===l)||[0,6])[1];let h=withAll?'<option value="0">Все юниты</option>':'';for(let u=1;u<=n;u++)h+=`<option value="${u}" ${u==sel?'selected':''}>Unit ${u}</option>`;return h}
+function renderList(){
+  $('#fLvl').innerHTML='<option value="">Все уровни</option><option value="!" '+(fL==='!'?'selected':'')+'>⚠️ Трудные слова</option>'+LEVELS.map(([l])=>`<option ${l===fL?'selected':''}>${l}</option>`).join('');
+  const lv=fL&&fL!=='!';
+  $('#fUnit').innerHTML=lv?unitOpts(fL,fU,true):'<option value="0">Все юниты</option>';$('#fUnit').disabled=!lv;
+  const q=trLow($('#q').value||''),qp=plain(q);
+  const items=S.cards.filter(c=>(fL!=='!'||(c.hard||0)>=2)&&(!lv||c.lvl===fL)&&(!fU||!lv||c.unit===fU)&&(!q||plain(c.tr).includes(qp)||c.uz.toLowerCase().includes(q)));
+  $('#lcount').textContent=items.length+' слов';
+  $('#list').innerHTML=items.length?items.slice(0,600).map(c=>`<div class="it" data-id="${esc(c.id)}"><i class="dot l${level(c)}"></i><div><div class="tr">${esc(c.tr)}</div><div class="ru">${esc(c.uz)}</div></div><div class="dk">${c.lvl?esc(c.lvl)+' · U'+c.unit:''}${(c.hard||0)>=2?'<div class="hk">трудное</div>':''}</div></div>`).join(''):'<p class="note">Ничего не найдено.</p>';
+}
+$('#q').oninput=renderList;
+$('#fLvl').onchange=e=>{fL=e.target.value;fU=0;renderList()};
+$('#fUnit').onchange=e=>{fU=+e.target.value;renderList()};
+$('#list').onclick=e=>{const it=e.target.closest('.it');if(it)editWord(S.cards.find(c=>c.id===it.dataset.id))};
+const ov=$('#ov'),md=$('#md');
+function modal(h){md.innerHTML=h;ov.classList.add('on')}
+function close(){ov.classList.remove('on')}
+ov.onclick=e=>{if(e.target===ov)close()};
+function placeFields(l,u){return`<div class="filt"><label class="f" style="flex:1;margin:0"><span>Уровень</span><select id="pL">${LEVELS.map(([x])=>`<option ${x===l?'selected':''}>${x}</option>`).join('')}</select></label><label class="f" style="flex:1;margin:0"><span>Юнит</span><select id="pU">${unitOpts(l,u)}</select></label></div>`}
+function bindPlace(){$('#pL').onchange=e=>{$('#pU').innerHTML=unitOpts(e.target.value,1)}}
+function editWord(c){
+  const isNew=!c;
+  modal(`<h2>${isNew?'Новое слово':'Слово'}</h2>
+  <label class="f"><span>Türkçe</span><input id="fTr" value="${esc(c?.tr)}" autocapitalize="off"></label>
+  <label class="f"><span>O'zbekcha</span><input id="fRu" value="${esc(c?.uz)}"></label>
+  <label class="f"><span>Izoh (необязательно)</span><input id="fEx" value="${esc(c?.ex)}"></label>
+  ${c?.book?'<p class="note">Слово из учебника — можно поправить текст, место в книге не меняется.</p>':placeFields(c?.lvl||(fL&&fL!=='!'?fL:curLvl),c?.unit||fU||1)}
+  ${(c?.hard||0)>=2?'<div class="acts"><button class="btn" id="fUnhard">Убрать из трудных</button></div>':''}
+  <div class="acts"><button class="btn pri" id="fSave">Сохранить</button><button class="btn" id="fCancel">Отмена</button></div>
+  ${isNew||c.book?'':'<div class="acts"><button class="btn danger" id="fDel">Удалить слово</button></div>'}`);
+  if(!c?.book)bindPlace();
+  $('#fCancel').onclick=close;
+  const uh=$('#fUnhard');if(uh)uh.onclick=()=>{c.hard=0;save();close();renderList();toast('Убрано из трудных')};
+  $('#fSave').onclick=()=>{
+    const tr=$('#fTr').value.trim(),uz=$('#fRu').value.trim();
+    if(!tr||!uz){toast('Заполни слово и перевод');return}
+    const ex=$('#fEx').value.trim();
+    if(isNew)S.cards.push({id:uid(),lvl:$('#pL').value,unit:+$('#pU').value,tr,uz,ex,...S0()});
+    else{Object.assign(c,{tr,uz,ex});if(!c.book)Object.assign(c,{lvl:$('#pL').value,unit:+$('#pU').value})}
+    save();close();renderList();toast(isNew?'Слово добавлено':'Сохранено');
+  };
+  const del=$('#fDel');if(del)del.onclick=()=>{
+    if(del.dataset.c){S.cards=S.cards.filter(x=>x!==c);save();close();renderList();toast('Удалено')}
+    else{del.dataset.c=1;del.textContent='Точно удалить? Нажми ещё раз'}
+  };
+}
+$('#addBtn').onclick=()=>editWord(null);
+$('#bulkBtn').onclick=()=>{
+  modal(`<h2>Добавить списком</h2><p class="note">По одному слову в строке: <b>türkçe - o'zbekcha</b>. Разделитель: «-», «—», «=», «|» или Tab.</p>
+  <textarea id="bTx" placeholder="masa - stol&#10;sandalye - stul&#10;pencere - deraza"></textarea>
+  ${placeFields(fL&&fL!=='!'?fL:curLvl,fU||1)}
+  <div class="acts"><button class="btn pri" id="bGo">Добавить</button><button class="btn" id="bCancel">Отмена</button></div>`);
+  bindPlace();$('#bCancel').onclick=close;
+  $('#bGo').onclick=()=>{
+    const l=$('#pL').value,u=+$('#pU').value;let n=0;
+    $('#bTx').value.split('\n').forEach(s=>{const m=s.split(/\s*[|\t]\s*|\s+[-—–=]\s+|(?<=\S)[-—–=](?=\S)/);if(m.length>=2&&m[0].trim()&&m[1].trim()){S.cards.push({id:uid(),lvl:l,unit:u,tr:m[0].trim(),uz:m.slice(1).join(' - ').trim(),ex:'',...S0()});n++}});
+    save();close();renderList();toast(n?'Добавлено слов: '+n:'Не нашёл строк «слово - перевод»');
+  };
+};
+
+// ---------- Настройки ----------
+function renderSettings(){
+  if(window.Android){try{const r=JSON.parse(Android.getReminder());$('#remBox').style.display='block';$('#remOn').checked=r.on;$('#remT').value=String(r.h).padStart(2,'0')+':'+String(r.m).padStart(2,'0')}catch(e){}}
+$('#setNew').value=S.settings.newPerDay;$('#setGoal').value=goal()}
+$('#setGoal').onchange=e=>{S.settings.goal=Math.max(10,Math.min(300,+e.target.value||40));save()};
+function saveRem(){const[h,m]=($('#remT').value||'20:00').split(':').map(Number);try{Android.setReminder($('#remOn').checked,h,m);toast($('#remOn').checked?'⏰ Напомню в '+$('#remT').value:'Напоминание выключено')}catch(e){}}
+$('#remOn').onchange=saveRem;$('#remT').onchange=saveRem;
+$('#setNew').onchange=e=>{S.settings.newPerDay=Math.max(1,Math.min(100,+e.target.value||15));save()};
+$('#expBtn').onclick=async()=>{
+  const data=JSON.stringify(S);
+  try{await navigator.clipboard.writeText(data);toast('Копия скопирована — сохрани её в заметках')}
+  catch(e){modal(`<h2>Резервная копия</h2><p class="note">Выдели весь текст и скопируй его в заметки.</p><textarea readonly>${esc(data)}</textarea><div class="acts"><button class="btn" id="xc">Закрыть</button></div>`);$('#xc').onclick=close}
+};
+$('#impBtn').onclick=()=>{
+  modal(`<h2>Восстановить</h2><p class="note">Вставь сохранённую копию или выбери файл.</p><textarea id="iTx"></textarea><input type="file" id="iF" accept=".json,.txt" style="margin:10px 0"><div class="acts"><button class="btn pri" id="iGo">Восстановить</button><button class="btn" id="iC">Отмена</button></div>`);
+  $('#iC').onclick=close;
+  $('#iF').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>$('#iTx').value=t)};
+  $('#iGo').onclick=()=>{try{const d=JSON.parse($('#iTx').value);if(!Array.isArray(d.cards))throw 0;S=d;S.settings.cur=S.settings.cur||{lvl:'A1',unit:1};save();close();toast('Готово, прогресс восстановлен');go('home')}catch(e){toast('Это не похоже на копию BibiTopic')}};
+};
+$('#resetBtn').onclick=e=>{
+  const b=e.target;
+  if(!b.dataset.c){b.dataset.c=1;b.textContent='Точно? Нажми ещё раз';setTimeout(()=>{b.dataset.c='';b.textContent='Сбросить прогресс'},4000);return}
+  S.cards.forEach(c=>{Object.assign(c,S0());delete c.r;c.hard=0});S.daily={date:'',newDone:0,extra:0};S.streak={last:'',count:0};S.log={};save();b.dataset.c='';b.textContent='Сбросить прогресс';toast('Прогресс сброшен');
+};
+
+// Кнопка «назад» на Android
+window.appBack=function(){
+  if(ov.classList.contains('on')){close();return true}
+  const v=(document.querySelector('.view.on')||{}).id||'v-home';
+  if(v==='v-home')return false;
+  if(v==='v-study'||v==='v-quiz'||v==='v-write'){go(ret);return true}
+  go('home');return true;
+};
+renderHome();
+</script>
+</body>
+</html>

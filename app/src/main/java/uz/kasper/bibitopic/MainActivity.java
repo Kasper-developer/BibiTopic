@@ -1,0 +1,63 @@
+package uz.kasper.bibitopic;
+
+import android.app.Activity;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+public class MainActivity extends Activity {
+    private WebView web;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        web = new WebView(this);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);          // localStorage — здесь хранится прогресс
+        s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setTextZoom(100);
+        web.setWebViewClient(new WebViewClient());
+        web.setWebChromeClient(new WebChromeClient());
+        web.addJavascriptInterface(new Bridge(), "Android");
+        setContentView(web);
+        if (savedInstanceState != null) web.restoreState(savedInstanceState);
+        else web.loadUrl("file:///android_asset/www/index.html");
+        Reminder.schedule(this); // напоминание по сохранённым настройкам
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
+
+    @Override
+    public void onBackPressed() {
+        // Сначала пробуем «назад» внутри приложения, иначе выходим
+        web.evaluateJavascript("(window.appBack&&window.appBack())?'1':'0'", r -> {
+            if (r == null || !r.contains("1")) MainActivity.super.onBackPressed();
+        });
+    }
+
+    private void askNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+    }
+
+    class Bridge {
+        @JavascriptInterface
+        public void setReminder(boolean on, int hour, int minute) {
+            Reminder.save(MainActivity.this, on, hour, minute);
+            Reminder.schedule(MainActivity.this);
+            if (on) runOnUiThread(MainActivity.this::askNotifications);
+        }
+        @JavascriptInterface
+        public String getReminder() {
+            return Reminder.load(MainActivity.this);
+        }
+    }
+}
