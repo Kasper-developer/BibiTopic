@@ -2,6 +2,8 @@ name: Build APK
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,3 +24,11 @@ jobs:
         with:
           name: BibiTopic-apk
           path: BibiTopic.apk
+      - name: Publish to Releases (permanent download link)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: BibiTopic ${{ github.run_number }}
+          body: "Скачай BibiTopic.apk на телефон и установи."
+          files: BibiTopic.apk
+          make_latest: true
