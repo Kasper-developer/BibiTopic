@@ -110,12 +110,14 @@ h3{margin:18px 0 8px;font-size:15px;color:var(--mute);font-weight:700}
 .rule{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;font-size:14px;margin:12px 0}
 .rule b{color:var(--acc)}.rule p{margin:6px 0}
 .vsec{margin:18px 0 8px;font-size:16px}
+.today.plan{background:var(--ink);color:var(--bg)}
 .vw{background:rgba(15,139,141,.22);color:var(--acc);border-radius:5px;padding:0 3px}
 .hintline{white-space:pre-line;margin-top:12px;font-size:13px;color:var(--mute);background:var(--bg);border-radius:10px;padding:8px 10px}
 </style>
 <section class="view" id="v-verbs">
   <div class="vh"><h2>Глаголы</h2><div class="sub" id="vSub"></div></div>
-  <button class="today" id="vTodayBtn"><div class="t" id="vtT"></div><div class="d" id="vtD"></div><div class="gbar"><i id="vtG"></i></div></button>
+  <button class="today plan" id="vPlanBtn"><div class="t">⚡ Мини-тренировка на день</div><div class="d">5 шагов подряд · около 12 минут: глаголы, окончания, связки, ловушки</div></button>
+  <button class="today" id="vTodayBtn" style="margin-top:10px"><div class="t" id="vtT"></div><div class="d" id="vtD"></div><div class="gbar"><i id="vtG"></i></div></button>
   <button class="hardBtn" id="vHardBtn" style="display:none">⚠️ Трудные глаголы <span id="vHardN">0</span></button>
   <h3 class="vsec">Тренировки</h3>
   <div class="modes">
@@ -453,6 +455,7 @@ function startStudy(){
   if(mode==='today'){const due=shuffle(dueItems(vf||(()=>true)));Q=interleave(due,vb?newFromCur(vNewLeft(),isVerb):newFromCur(newLeft())).slice(0,PORTION)}
   else if(mode==='hard'){Q=shuffle(hardCards(vf)).slice(0,PORTION).map(c=>[c,c.r&&c.r.seen?'r':'f'])}
   else{const due=shuffle(dueItems(inScope)),nw=S.cards.filter(c=>inScope(c)&&!c.seen).slice(0,BATCH).map(c=>[c,'f']);Q=interleave(due,nw)} // в юните — без дневного лимита, порциями
+  const lim=window.planLimit?planLimit():0;if(lim)Q=Q.slice(0,lim);
   total=Q.length;nextCard();
 }
 function nextCard(){
@@ -475,6 +478,7 @@ function pickKind(it){
 const vbMode=()=>!!scope.verbs&&!!scope.all&&!scope.compound;
 function remainingToday(){return vbMode()?dueItems(isVerb).length+newFromCur(vNewLeft(),isVerb).length:dueItems(()=>true).length+newFromCur(newLeft()).length}
 function finish(){
+  if(window.planStudyDone&&planStudyDone())return; // шаг «мини-тренировки» закончился — идём дальше
   let unseen=0,rest=0;
   if(mode==='today')rest=remainingToday();else if(mode==='unit')unseen=S.cards.filter(c=>inScope(c)&&!c.seen).length;else if(mode==='hard')rest=hardCards(vbMode()?isVerb:null).length;
   const any=stats.ids.size,g=goal(),dn=doneToday(),goalNow=!stats.goalBefore&&dn>=g;

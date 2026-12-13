@@ -85,6 +85,7 @@ const mmCards=()=>{const seen=new Set();return verbList().filter(c=>{const t=trL
 
 function renderVerbs(){
   if(!$('#v-verbs'))return;
+  PL=null;
   rollDay();if(!vLvl)vLvl=S.settings.cur.lvl;
   const V=verbList(),due=dueItems(isVerb).length,nw=newFromCur(vNewLeft(),isVerb).length;
   const learned=V.filter(c=>level(c)===3).length,started=V.filter(c=>c.seen).length;
@@ -180,11 +181,13 @@ const DRILLS={
 const pick1=a=>a[Math.random()*a.length|0];
 
 function startDrill(kind){
+  if(kind==='plandone')return planSummary();
   const d=DRILLS[kind];if(!d){qzKind='std';startQuiz();return}
   DR={d,kind,asked:new Set(),qs:[],i:0,ok:0,n:drN};
   $('#qz-prog').style.width='0';$('#qz-cnt').textContent='';
   const body=$('#qz-body');
   if(!d.size()){body.innerHTML=`<div class="done"><div class="e">🤷</div><h2>Пока нечего тренировать</h2><p>${d.empty}</p><button class="big ghost" data-back>Назад</button></div>`;return}
+  if(PL&&PL.n){const n=Math.min(PL.n,d.size());PL.n=0;drillRun(n);return}
   drillAsk();
 }
 function drillAsk(){
@@ -209,6 +212,7 @@ function drawDrill(){
   const body=$('#qz-body'),qs=DR.qs,i=DR.i;
   $('#qz-prog').style.width=(qs.length?i/qs.length*100:0)+'%';$('#qz-cnt').textContent=qs.length?i+'/'+qs.length:'';
   if(i>=qs.length){
+    if(PL){planNext();return}
     const good=DR.ok>=qs.length*.8;
     endScreen(body,good?'🏆':'💪',DR.ok,qs.length,good?'Отлично!':'Ошибки попали в «Трудные глаголы» — они будут повторяться чаще.',DR.n,()=>drillRun(DR.n),()=>drillAsk());
     return;
@@ -227,3 +231,37 @@ function drawDrill(){
     $('#drNext').scrollIntoView({block:'nearest',behavior:'smooth'});
   };
 }
+
+// ---------- Мини-тренировка на день: 5 шагов подряд ----------
+let PL=null;
+function planLimit(){return PL&&PL.limit||0}
+const drillStep=(kind,n)=>()=>{qzKind=kind;scope={all:1,verbs:1};ret='verbs';PL.n=n;PL.kind='drill';go('quiz')};
+const PLAN_STEPS=[
+  {name:'Глаголы на сегодня',run:()=>{mode='today';scope={all:1,verbs:1};ret='verbs';qzKind='std';PL.limit=12;PL.kind='study';go('study')}},
+  {name:'-mak или -mek?',run:drillStep('mm',8)},
+  {name:'etmek · yapmak · olmak…',run:drillStep('aux',8)},
+  {name:'Составные глаголы · карточки',run:()=>{
+    if(!S.cards.some(c=>isCompound(c)&&(isDue(c)||!c.seen))){PL.skip='пока нечего повторять';return planNext()}
+    mode='unit';scope={all:1,verbs:1,compound:1};ret='verbs';PL.limit=10;PL.kind='study';go('study')}},
+  {name:'Ловушки',run:drillStep('trap',8)}
+];
+function startPlan(){PL={i:-1,res:[],limit:0,n:0,kind:'',skip:''};planNext()}
+function planStudyDone(){if(!PL||PL.i<0||PL.kind!=='study')return false;planNext();return true}
+function planNext(){
+  if(PL.i>=0){ // записываем итог закончившегося шага
+    const st=PLAN_STEPS[PL.i];let t=PL.skip;
+    if(!t&&PL.kind==='study')t=stats&&stats.ids?stats.ids.size+' слов'+(stats.bad?' · ошибок '+stats.bad:' · без ошибок'):'готово';
+    else if(!t&&PL.kind==='drill'&&DR)t=DR.ok+' из '+DR.qs.length;
+    PL.res.push([st.name,t||'готово']);
+  }
+  PL.skip='';PL.limit=0;PL.i++;
+  if(PL.i>=PLAN_STEPS.length){qzKind='plandone';ret='verbs';go('quiz');return}
+  toast('Шаг '+(PL.i+1)+' из '+PLAN_STEPS.length+': '+PLAN_STEPS[PL.i].name);
+  PLAN_STEPS[PL.i].run();
+}
+function planSummary(){
+  $('#qz-prog').style.width='100%';$('#qz-cnt').textContent='';
+  $('#qz-body').innerHTML=`<div class="done"><div class="e pop">🏁</div><h2>Мини-тренировка готова!</h2><div class="rule">${PL.res.map(([n,t])=>`<p><b>${esc(n)}</b><br><span style="color:var(--mute)">${esc(t)}</span></p>`).join('')}</div><p>Завтра снова — так память работает лучше всего 🌸</p><button class="big ghost" data-back>Готово</button></div>`;
+  confetti();
+}
+$('#vPlanBtn').onclick=startPlan;
