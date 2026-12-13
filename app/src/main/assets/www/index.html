@@ -531,7 +531,7 @@ function afterAnswer(ok,extraHtml){ // для выбора и ввода: пок
   const btns=$('#st-body').querySelectorAll('#stCheck,#stSkip');btns.forEach(b=>b.remove());
   $('#st-body').insertAdjacentHTML('beforeend',`<button class="big" id="stNext">Дальше →</button>`);
   $('#stNext').onclick=()=>grade(ok);
-  const tok=++ansTok;if(ok)setTimeout(()=>{if(tok===ansTok&&answered&&$('#stNext'))grade(ok)},1100);
+  const tok=++ansTok;if(ok&&!scope.verbs)setTimeout(()=>{if(tok===ansTok&&answered&&$('#stNext'))grade(ok)},1100);
 }
 function checkType(skip){
   if(answered)return;const[c]=cur,v=$('#stIn').value,fb=$('#stFb');let ok=false;
@@ -676,7 +676,10 @@ function drawQuiz(){
     document.querySelectorAll('.opt').forEach(x=>{if(x.dataset.id===c.id)x.classList.add('ok')});
     if(ok)qzOk++;else{b.classList.add('bad');wrongAnswer(c)}
     activity();save();
-    setTimeout(()=>{qzi++;drawQuiz()},ok?700:1700);
+    if(scope.verbs){ // в глаголах — без автоперехода: пусть успеет прочитать
+      $('#qz-body').insertAdjacentHTML('beforeend',(window.trapHtml?trapHtml(c):'')+'<button class="big" id="qzNext">Дальше →</button>');
+      $('#qzNext').onclick=()=>{qzi++;drawQuiz()};$('#qzNext').scrollIntoView({block:'nearest',behavior:'smooth'});
+    }else setTimeout(()=>{qzi++;drawQuiz()},ok?700:1700);
   };
 }
 
