@@ -54,6 +54,8 @@ const AUXTIP={
   atmak:'бросать, ставить: imza atmak, adım atmak, çığlık atmak'
 };
 
+const hlv=st=>{let i=-1;for(let k=0;k<st.length;k++)if('aıoueiöü'.includes(st[k]))i=k;return i<0?esc(st):esc(st.slice(0,i))+'<mark class="vw">'+esc(st[i])+'</mark>'+esc(st.slice(i+1))};
+const MMHINT='👀 Смотри на последнюю гласную основы:\n'+'a\u00a0ı\u00a0o\u00a0u\u00a0→\u00a0-mak  ·  e\u00a0i\u00a0ö\u00a0ü\u00a0→\u00a0-mek';
 const verbCard=k=>S.cards.find(c=>isVerb(c)&&trLow(c.tr)===k);
 const verbList=()=>S.cards.filter(isVerb);
 const lastW=c=>trLow(c.tr).split(' ').pop();
@@ -157,9 +159,9 @@ const DRILLS={
       let v='';for(const ch of stem)if('aıoueiöü'.includes(ch))v=ch;
       const hard='aıou'.includes(v);
       const why=`<div class="rule" style="margin-top:12px">Последняя гласная основы <b>«${v}»</b> — ${hard?'твёрдая (a ı o u)':'мягкая (e i ö ü)'} → <b>-${suf}</b><br><span style="color:var(--mute)">${esc(t)} — ${esc(c.uz)}</span></div>`;
-      if(Math.random()<.55)return{note:'Какое окончание?',word:stem+'___',sub:firstUz(c),cls:'two',opts:[{t:'-mak',ok:suf==='mak'},{t:'-mek',ok:suf==='mek'}],explain:why,hold:1500};
+      if(Math.random()<.55)return{note:'Какое окончание?',word:stem+'___',wordHtml:hlv(stem)+'___',sub:firstUz(c),hint:MMHINT,cls:'two',opts:[{t:'-mak',ok:suf==='mak'},{t:'-mek',ok:suf==='mek'}],explain:why};
       const bad=stem+(suf==='mak'?'mek':'mak');
-      return{note:'Как пишется правильно?',word:firstUz(c),opts:shuffle([{t,ok:true},{t:bad}]),explain:why,hold:1500};
+      return{note:'Как пишется правильно?',word:firstUz(c),hint:MMHINT,opts:shuffle([{t,ok:true,h:hlv(stem)+suf},{t:bad,h:hlv(stem)+(suf==='mak'?'mek':'mak')}]),explain:why};
     }
   },
   aux:{
@@ -212,7 +214,7 @@ function drawDrill(){
     return;
   }
   const q=qs[i];let locked=false;
-  body.innerHTML=`<div class="q"><div class="note">${esc(q.note)}</div><div class="w">${esc(q.word)}</div>${q.sub?`<div class="sub">${esc(q.sub)}</div>`:''}</div><div class="opts ${q.cls||''}">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o.t)}</button>`).join('')}</div><div id="drFb"></div>`;
+  body.innerHTML=`<div class="q"><div class="note">${esc(q.note)}</div><div class="w">${q.wordHtml||esc(q.word)}</div>${q.sub?`<div class="sub">${esc(q.sub)}</div>`:''}${q.hint?`<div class="hintline">${esc(q.hint)}</div>`:''}</div><div class="opts ${q.cls||''}">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}">${o.h||esc(o.t)}</button>`).join('')}</div><div id="drFb"></div>`;
   body.onclick=e=>{
     if(e.target.closest('#drNext')){drTok++;DR.i++;drawDrill();return}
     const b=e.target.closest('.opt');if(!b||locked)return;locked=true;
