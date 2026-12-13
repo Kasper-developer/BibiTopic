@@ -223,6 +223,5 @@ function drawDrill(){
     activity();save();
     $('#drFb').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'Верно! ✓':'Не совсем'}</div>${q.explain||''}<button class="big" id="drNext">Дальше →</button>`;
     $('#drNext').scrollIntoView({block:'nearest',behavior:'smooth'});
-    if(ok){const my=++drTok;setTimeout(()=>{if(my===drTok&&DR&&DR.i===i&&$('#drNext')){DR.i++;drawDrill()}},q.hold||1500)}
   };
 }
