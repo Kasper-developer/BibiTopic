@@ -159,9 +159,9 @@ const DRILLS={
       let v='';for(const ch of stem)if('aıoueiöü'.includes(ch))v=ch;
       const hard='aıou'.includes(v);
       const why=`<div class="rule" style="margin-top:12px">Последняя гласная основы <b>«${v}»</b> — ${hard?'твёрдая (a ı o u)':'мягкая (e i ö ü)'} → <b>-${suf}</b><br><span style="color:var(--mute)"><b style="color:var(--ink)">${hlv(stem)}${suf}</b> — ${esc(c.uz)}</span></div>`;
-      if(Math.random()<.55)return{note:'Какое окончание?',word:stem+'___',sub:firstUz(c),cls:'two',opts:[{t:'-mak',ok:suf==='mak'},{t:'-mek',ok:suf==='mek'}],explain:why};
+      if(Math.random()<.55)return{note:'Какое окончание?',word:stem+'___',wordHtml:hlv(stem)+'___',sub:firstUz(c),cls:'two',opts:[{t:'-mak',ok:suf==='mak'},{t:'-mek',ok:suf==='mek'}],explain:why};
       const bad=stem+(suf==='mak'?'mek':'mak');
-      return{note:'Как пишется правильно?',word:firstUz(c),opts:shuffle([{t,ok:true},{t:bad}]),explain:why};
+      return{note:'Как пишется правильно?',word:firstUz(c),opts:shuffle([{t,ok:true,h:hlv(stem)+suf},{t:bad,h:hlv(stem)+(suf==='mak'?'mek':'mak')}]),explain:why};
     }
   },
   aux:{
